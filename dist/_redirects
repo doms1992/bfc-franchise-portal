@@ -1,0 +1,4 @@
+/api/*  /.netlify/functions/api/:splat  200!
+/login  /index.html  200
+/dashboard  /index.html  200
+/payment  /index.html  200

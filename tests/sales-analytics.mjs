@@ -1,0 +1,10 @@
+import {build} from 'esbuild';import assert from 'node:assert/strict';
+const out=await build({entryPoints:['lib/sales-analytics.ts'],bundle:true,write:false,format:'esm',platform:'node'});const {windows,summarize,comparison,change}=await import('data:text/javascript;base64,'+Buffer.from(out.outputFiles[0].text).toString('base64'));
+assert.deepEqual(windows('2026-11-11').week,{current:['2026-11-09','2026-11-11'],previous:['2026-11-02','2026-11-04']});
+assert.deepEqual(windows('2024-03-31').month.previous,['2024-02-01','2024-02-29']);
+assert.deepEqual(windows('2026-01-01').month.previous,['2025-12-01','2025-12-01']);
+const row={branch_id:'a',date:'2026-11-10',basis:'daily',amount:100,transactions:4,reports:1,discountReports:1,discountsCents:1000};
+assert.deepEqual(summarize([row]),{net:100,tc:4,ac:25,total:110,reports:1});assert.equal(summarize([{...row,discountReports:0}]).total,null);assert.equal(summarize([]).ac,null);
+assert.equal(comparison([row,{...row,date:'2026-11-03',amount:50}],windows('2026-11-11').week).previous.net,50);
+assert.equal(comparison([{...row,basis:'monthly',date:'2026-11-01'}],windows('2026-11-11').week).unavailable,true);
+assert.equal(change(5,0),'New activity');assert.equal(change(0,0),'No change');assert.equal(change(75,100),'-25.0%');console.log('Sales analytics: 11 checks passed');
